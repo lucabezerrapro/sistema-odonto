@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DentalCare — Pacientes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="shared.css">
+  <style>
+    /* ─── PATIENTS GRID ─── */
+    .patients-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .pt-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      cursor: pointer;
+      transition: all 0.22s;
+    }
+
+    .pt-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--mint-mid);
+    }
+
+    .pt-top { display: flex; align-items: center; gap: 13px; margin-bottom: 14px; }
+
+    .pt-avatar {
+      width: 48px; height: 48px;
+      border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .pt-name { font-size: 15px; font-weight: 600; color: var(--text-dark); }
+    .pt-id   { font-size: 11px; color: var(--text-light); margin-top: 2px; }
+    .pt-divider { height: 1px; background: var(--border); margin: 12px 0; }
+    .pt-tags { display: flex; gap: 7px; flex-wrap: wrap; }
+    .pt-next { font-size: 12px; color: var(--text-mid); margin-top: 10px; }
+    .pt-next span { color: var(--mint-dark); font-weight: 600; }
+
+    /* ─── PATIENT MODAL ─── */
+    .pt-modal-banner {
+      background: var(--mint);
+      border-radius: 12px;
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .pt-modal-avatar {
+      width: 52px; height: 52px;
+      border-radius: 15px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .pt-modal-name { font-size: 17px; font-weight: 600; color: var(--text-dark); }
+    .pt-modal-id   { font-size: 12px; color: var(--text-light); margin-top: 2px; }
+
+    .pt-detail-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .pt-detail-item label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-light);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .pt-detail-item p { font-size: 14px; color: var(--text-dark); font-weight: 500; }
+
+    .history-list { margin-top: 4px; }
+
+    .hist-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hist-item:last-child { border-bottom: none; }
+    .hist-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .hist-info { flex: 1; }
+    .hist-proc { font-size: 13px; font-weight: 600; color: var(--text-dark); }
+    .hist-date { font-size: 11px; color: var(--text-light); }
+    .hist-val  { font-size: 13px; font-weight: 600; color: var(--mint-dark); }
+
+    /* ─── STATS BAR ─── */
+    .pt-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .pt-stat {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      text-align: center;
+    }
+
+    .pt-stat-num {
+      font-family: 'DM Serif Display', serif;
+      font-size: 28px;
+      color: var(--text-dark);
+      line-height: 1;
+    }
+
+    .pt-stat-lbl {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-light);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-top: 4px;
+    }
+
+    @media (max-width: 600px) {
+      .pt-stats { grid-template-columns: 1fr; }
+      .patients-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div id="layout-root"></div>
+
+<script src="components.js"></script>
+<script>
+document.getElementById('layout-root').innerHTML = `
+  ${sidebarHTML('patients')}
+  <div class="main">
+    ${topbarHTML('Pacientes')}
+    <main class="content">
+      ${toastHTML()}
+
+      <!-- Mini stats -->
+      <div class="pt-stats">
+        <div class="pt-stat">
+          <div class="pt-stat-num">248</div>
+          <div class="pt-stat-lbl">Total de Pacientes</div>
+        </div>
+        <div class="pt-stat">
+          <div class="pt-stat-num" style="color:var(--mint-dark)">12</div>
+          <div class="pt-stat-lbl">Novos este mês</div>
+        </div>
+        <div class="pt-stat">
+          <div class="pt-stat-num" style="color:var(--accent)">5</div>
+          <div class="pt-stat-lbl">Consultas hoje</div>
+        </div>
+      </div>
+
+      <!-- List header -->
+      <div class="list-header">
+        <div class="search-wrap">
+          <span class="s-ico">
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+          </span>
+          <input type="text" placeholder="Buscar por nome, procedimento ou ID…" oninput="filterPt(this.value)" id="pt-search">
+        </div>
+        <button class="btn btn-ghost">
+          <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>
+          </svg>
+          Filtrar
+        </button>
+        <button class="btn btn-primary" onclick="openModal('newpt')">
+          <svg width="13" height="13" fill="none" stroke="white" stroke-width="2.5" viewBox="0 0 24 24">
+            <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+          Novo Paciente
+        </button>
+      </div>
+
+      <div class="patients-grid" id="pt-grid"></div>
+    </main>
+  </div>
+  ${newPtModalHTML()}
+  ${ptModalHTML()}
+  ${aptModalHTML()}
+`;
+</script>
+<script src="shared.js"></script>
+</body>
+</html>

@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DentalCare — Agenda</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="shared.css">
+  <style>
+    /* ─── CALENDAR WEEK VIEW ─── */
+    .week-header {
+      display: grid;
+      grid-template-columns: 60px repeat(7, 1fr);
+      border-bottom: 1px solid var(--border);
+      background: var(--white);
+      position: sticky;
+      top: 0;
+      z-index: 5;
+    }
+
+    .week-header-empty { padding: 12px; }
+
+    .week-day-head {
+      padding: 12px 8px;
+      text-align: center;
+      border-left: 1px solid var(--border);
+    }
+
+    .wdh-dow {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-light);
+    }
+
+    .wdh-num {
+      font-family: 'DM Serif Display', serif;
+      font-size: 22px;
+      color: var(--text-dark);
+      line-height: 1.2;
+    }
+
+    .wdh-num.today {
+      color: var(--white);
+      background: var(--mint-dark);
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto;
+      font-size: 17px;
+    }
+
+    /* View toggle */
+    .view-toggle {
+      display: flex;
+      background: var(--cream);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .vt-btn {
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      color: var(--text-mid);
+      font-family: 'DM Sans', sans-serif;
+      transition: all var(--transition);
+    }
+
+    .vt-btn.active {
+      background: var(--white);
+      color: var(--text-dark);
+      box-shadow: var(--shadow-sm);
+      font-weight: 600;
+    }
+
+    /* Filter chips */
+    .filter-strip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 22px;
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      flex-wrap: nowrap;
+    }
+
+    .filter-strip::-webkit-scrollbar { height: 0; }
+
+    .fc {
+      white-space: nowrap;
+      padding: 5px 14px;
+      border-radius: 20px;
+      border: 1.5px solid var(--border);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      color: var(--text-mid);
+      background: var(--white);
+      font-family: 'DM Sans', sans-serif;
+      transition: all var(--transition);
+      flex-shrink: 0;
+    }
+
+    .fc:hover { border-color: var(--mint-dark); color: var(--mint-dark); }
+    .fc.on { background: var(--mint); border-color: var(--mint-dark); color: var(--mint-deep); font-weight: 600; }
+
+    /* agenda card click effect */
+    .tl-slot { cursor: pointer; }
+
+    /* Date nav strip */
+    .date-nav {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 22px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .dn-nav {
+      width: 32px; height: 32px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: transparent;
+      cursor: pointer;
+      font-size: 15px;
+      color: var(--text-mid);
+      display: flex; align-items: center; justify-content: center;
+      font-family: inherit;
+      transition: all var(--transition);
+      flex-shrink: 0;
+    }
+
+    .dn-nav:hover { background: var(--mint); border-color: var(--mint-dark); color: var(--mint-deep); }
+
+    .dn-label {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-dark);
+    }
+
+    .dn-today {
+      margin-left: 4px;
+      padding: 4px 12px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      background: transparent;
+      color: var(--text-mid);
+      font-family: 'DM Sans', sans-serif;
+      transition: all var(--transition);
+    }
+
+    .dn-today:hover { background: var(--mint); border-color: var(--mint-dark); color: var(--mint-deep); }
+
+    /* Edit slot modal */
+    .slot-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .slot-action-btn {
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: white;
+      color: var(--text-mid);
+      font-family: 'DM Sans', sans-serif;
+      transition: all var(--transition);
+    }
+
+    .slot-action-btn:hover { background: var(--cream); }
+    .slot-action-btn.danger { border-color: var(--accent); color: var(--accent); }
+    .slot-action-btn.danger:hover { background: var(--accent-light); }
+
+    /* Legend */
+    .legend {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-mid);
+    }
+
+    .legend-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 700px) {
+      .date-nav { padding: 10px 16px; }
+      .filter-strip { padding: 10px 16px; }
+      .dn-label { font-size: 13px; }
+    }
+  </style>
+</head>
+<body>
+<div id="layout-root"></div>
+
+<script src="components.js"></script>
+<script>
+document.getElementById('layout-root').innerHTML = `
+  ${sidebarHTML('agenda')}
+  <div class="main">
+    ${topbarHTML('Agenda')}
+    <main class="content">
+      ${toastHTML()}
+
+      <!-- Header bar -->
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px;flex-wrap:wrap">
+        <div class="view-toggle">
+          <button class="vt-btn active" onclick="setView('list',this)">Lista</button>
+          <button class="vt-btn" onclick="setView('week',this)">Semana</button>
+          <button class="vt-btn" onclick="setView('month',this)">Mês</button>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <div class="legend">
+            <span class="legend-item"><span class="legend-dot" style="background:var(--mint-dark)"></span>Confirmado</span>
+            <span class="legend-item"><span class="legend-dot" style="background:var(--accent)"></span>Pendente</span>
+            <span class="legend-item"><span class="legend-dot" style="background:var(--purple-mid)"></span>Concluído</span>
+          </div>
+          <button class="btn btn-primary" onclick="openModal('apt')">
+            <svg width="13" height="13" fill="none" stroke="white" stroke-width="2.5" viewBox="0 0 24 24">
+              <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+            Agendar
+          </button>
+        </div>
+      </div>
+
+      <!-- Views -->
+      <div id="view-list" class="view-panel">
+        <!-- List header -->
+        <div class="list-header">
+          <div class="search-wrap">
+            <span class="s-ico">
+              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              </svg>
+            </span>
+            <input type="text" placeholder="Buscar agendamento, paciente ou procedimento…" id="agenda-search" oninput="filterAgenda(this.value)">
+          </div>
+          <button class="btn btn-ghost">
+            <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>
+            </svg>
+            Filtrar
+          </button>
+        </div>
+
+        <div class="card" id="agenda-card">
+          <div class="card-head" style="flex-wrap:wrap;gap:10px">
+            <div class="card-head-left">
+              <div class="ch-title">Todos os Agendamentos — Abril 2026</div>
+              <div class="ch-sub">34 agendamentos · 2 pendentes de confirmação</div>
+            </div>
+          </div>
+
+          <div class="filter-strip">
+            <button class="fc on" onclick="toggleFilter(this,'all')">Todos</button>
+            <button class="fc" onclick="toggleFilter(this,'confirmado')">Confirmados</button>
+            <button class="fc" onclick="toggleFilter(this,'pendente')">Pendentes</button>
+            <button class="fc" onclick="toggleFilter(this,'concluido')">Concluídos</button>
+            <button class="fc" onclick="toggleFilter(this,'rafael')">Dr. Rafael</button>
+            <button class="fc" onclick="toggleFilter(this,'camila')">Dra. Camila</button>
+          </div>
+
+          <div class="timeline" id="agenda-timeline">
+            <div class="tl-group-label">Hoje — 17 abr</div>
+            <div class="tl-slot" data-status="concluido" data-dr="rafael">
+              <div class="tl-time">08:00</div><div class="tl-line"></div>
+              <div class="tl-event ev-purple">
+                <div class="ev-name">Ana Paula Costa</div>
+                <div class="ev-detail">Clareamento dental · 60 min · Dr. Rafael Souza</div>
+                <span class="badge badge-done">Concluído</span>
+                <div class="slot-actions">
+                  <button class="slot-action-btn">Ver ficha</button>
+                  <button class="slot-action-btn">Reagendar</button>
+                </div>
+              </div>
+            </div>
+            <div class="tl-slot" data-status="confirmado" data-dr="rafael">
+              <div class="tl-time">09:30</div><div class="tl-line"></div>
+              <div class="tl-event ev-green">
+                <div class="ev-name">Carlos Eduardo Neves</div>
+                <div class="ev-detail">Consulta geral · 45 min · Dr. Rafael Souza</div>
+                <span class="badge badge-ok">Confirmado</span>
+                <div class="slot-actions">
+                  <button class="slot-action-btn">Ver ficha</button>
+                  <button class="slot-action-btn danger">Cancelar</button>
+                </div>
+              </div>
+            </div>
+            <div class="tl-slot" data-status="pendente" data-dr="rafael">
+              <div class="tl-time">13:00</div><div class="tl-line"></div>
+              <div class="tl-event ev-orange">
+                <div class="ev-name">Beatriz Ferreira</div>
+                <div class="ev-detail">Extração simples · 30 min · Dr. Rafael Souza</div>
+                <span class="badge badge-wait">Pendente</span>
+                <div class="slot-actions">
+                  <button class="slot-action-btn" onclick="showToast('Agendamento <strong>confirmado!</strong>')">Confirmar</button>
+                  <button class="slot-action-btn danger">Cancelar</button>
+                </div>
+              </div>
+            </div>
+            <div class="tl-slot" data-status="confirmado" data-dr="rafael">
+              <div class="tl-time">14:30</div><div class="tl-line"></div>
+              <div class="tl-event ev-green">
+                <div class="ev-name">Pedro Henrique Lima</div>
+                <div class="ev-detail">Ortodontia · 50 min · Dr. Rafael Souza</div>
+                <span class="badge badge-ok">Confirmado</span>
+                <div class="slot-actions">
+                  <button class="slot-action-btn">Ver ficha</button>
+                  <button class="slot-action-btn danger">Cancelar</button>
+                </div>
+              </div>
+            </div>
+            <div class="tl-slot" data-status="confirmado" data-dr="rafael">
+              <div class="tl-time">16:00</div><div class="tl-line"></div>
+              <div class="tl-event ev-blue">
+                <div class="ev-name">Mariana Santos</div>
+                <div class="ev-detail">Implante dental · 90 min · Dr. Rafael Souza</div>
+                <span class="badge badge-ok">Confirmado</span>
+                <div class="slot-actions">
+                  <button class="slot-action-btn">Ver ficha</button>
+                  <button class="slot-action-btn danger">Cancelar</button>
+                </div>
+              </div>
+            </div>
+            <div class="tl-slot" data-status="confirmado" data-dr="rafael">
+              <div class="tl-time">17:30</div><div class="tl-line"></div>
+              <div class="tl-event ev-amber">
+                <div class="ev-name">Fernanda Oliveira</div>
+                <div class="ev-detail">Limpeza dental · 40 min · Dr. Rafael Souza</div>
+                <span class="badge badge-ok">Confirmado</span>
+                <div class="slot-actions">
+                  <button class="slot-action-btn">Ver ficha</button>
+                  <button class="slot-action-btn danger">Cancelar</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="tl-group-label">Amanhã — 18 abr</div>
+            <div class="tl-slot" data-status="confirmado" data-dr="rafael">
+              <div class="tl-time">09:00</div><div class="tl-line"></div>
+              <div class="tl-event ev-orange">
+                <div class="ev-name">João Rodrigues</div>
+                <div class="ev-detail">Tratamento de canal · 120 min · Dr. Rafael Souza</div>
+                <span class="badge badge-ok">Confirmado</span>
+                <div class="slot-actions"><button class="slot-action-btn">Ver ficha</button></div>
+              </div>
+            </div>
+            <div class="tl-slot" data-status="confirmado" data-dr="camila">
+              <div class="tl-time">10:30</div><div class="tl-line"></div>
+              <div class="tl-event ev-purple">
+                <div class="ev-name">Luiza Mendes</div>
+                <div class="ev-detail">Limpeza · 40 min · Dra. Camila Torres</div>
+                <span class="badge badge-ok">Confirmado</span>
+                <div class="slot-actions"><button class="slot-action-btn">Ver ficha</button></div>
+              </div>
+            </div>
+            <div class="tl-slot" data-status="pendente" data-dr="rafael">
+              <div class="tl-time">14:00</div><div class="tl-line"></div>
+              <div class="tl-event ev-blue">
+                <div class="ev-name">Roberto Almeida</div>
+                <div class="ev-detail">Clareamento · 60 min · Dr. Rafael Souza</div>
+                <span class="badge badge-wait">Pendente</span>
+                <div class="slot-actions">
+                  <button class="slot-action-btn" onclick="showToast('Agendamento <strong>confirmado!</strong>')">Confirmar</button>
+                  <button class="slot-action-btn danger">Cancelar</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="tl-group-label">21 abr — Segunda</div>
+            <div class="tl-slot" data-status="confirmado" data-dr="camila">
+              <div class="tl-time">09:30</div><div class="tl-line"></div>
+              <div class="tl-event ev-green">
+                <div class="ev-name">Daniela Martins</div>
+                <div class="ev-detail">Consulta inicial · 30 min · Dra. Camila Torres</div>
+                <span class="badge badge-ok">Confirmado</span>
+                <div class="slot-actions"><button class="slot-action-btn">Ver ficha</button></div>
+              </div>
+            </div>
+            <div class="tl-slot" data-status="confirmado" data-dr="rafael">
+              <div class="tl-time">11:00</div><div class="tl-line"></div>
+              <div class="tl-event ev-amber">
+                <div class="ev-name">Gustavo Barros</div>
+                <div class="ev-detail">Restauração · 45 min · Dr. Rafael Souza</div>
+                <span class="badge badge-ok">Confirmado</span>
+                <div class="slot-actions"><button class="slot-action-btn">Ver ficha</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Week View placeholder -->
+      <div id="view-week" class="view-panel" style="display:none">
+        <div class="card">
+          <div class="date-nav">
+            <button class="dn-nav">‹</button>
+            <div class="dn-label">13 – 19 abril 2026</div>
+            <button class="dn-nav">›</button>
+            <button class="dn-today">Hoje</button>
+          </div>
+          <div style="padding:32px;text-align:center;color:var(--text-light)">
+            <svg width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" style="display:block;margin:0 auto 12px;opacity:0.4">
+              <rect x="3" y="4" width="18" height="18" rx="2"/>
+              <line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+            </svg>
+            <p style="font-size:14px">Visualização semanal em breve</p>
+            <p style="font-size:12px;margin-top:6px">Use a vista de lista por enquanto</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Month View placeholder -->
+      <div id="view-month" class="view-panel" style="display:none">
+        <div class="card">
+          <div class="date-nav">
+            <button class="dn-nav">‹</button>
+            <div class="dn-label">Abril 2026</div>
+            <button class="dn-nav">›</button>
+            <button class="dn-today">Hoje</button>
+          </div>
+          <div id="month-grid" style="padding:16px"></div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+  ${aptModalHTML()}
+`;
+</script>
+<script src="shared.js"></script>
+<script>
+/* ── AGENDA FILTER ── */
+let activeFilter = 'all';
+
+function toggleFilter(el, filter) {
+  document.querySelectorAll('.fc').forEach(f => f.classList.remove('on'));
+  el.classList.add('on');
+  activeFilter = filter;
+  applyFilter();
+}
+
+function applyFilter() {
+  const slots = document.querySelectorAll('#agenda-timeline .tl-slot');
+  slots.forEach(slot => {
+    const status = slot.dataset.status || '';
+    const dr     = slot.dataset.dr || '';
+    const search = document.getElementById('agenda-search')?.value.toLowerCase() || '';
+    const text   = slot.textContent.toLowerCase();
+
+    let show = true;
+    if (activeFilter === 'confirmado' && status !== 'confirmado') show = false;
+    if (activeFilter === 'pendente'   && status !== 'pendente')   show = false;
+    if (activeFilter === 'concluido'  && status !== 'concluido')  show = false;
+    if (activeFilter === 'rafael'     && dr !== 'rafael')         show = false;
+    if (activeFilter === 'camila'     && dr !== 'camila')         show = false;
+    if (search && !text.includes(search))                         show = false;
+
+    slot.style.display = show ? '' : 'none';
+  });
+}
+
+function filterAgenda(q) { applyFilter(); }
+
+/* ── VIEW TOGGLE ── */
+function setView(v, btn) {
+  document.querySelectorAll('.vt-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.view-panel').forEach(p => p.style.display = 'none');
+  document.getElementById('view-' + v).style.display = '';
+  if (v === 'month') buildMonthGrid();
+}
+
+/* ── MONTH GRID ── */
+function buildMonthGrid() {
+  const APT_DAYS = [3,7,9,11,14,17,18,21,23,25,28,30];
+  const dows = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+  let html = `<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:1px;background:var(--border)">`;
+  dows.forEach(d => html += `<div style="padding:8px;text-align:center;font-size:11px;font-weight:700;color:var(--text-light);letter-spacing:0.08em;text-transform:uppercase;background:var(--white)">${d}</div>`);
+
+  // April 2026 starts on Wednesday (day 3)
+  for(let i=0;i<3;i++) html += `<div style="padding:8px;background:var(--cream);min-height:80px"></div>`;
+  for(let d=1;d<=30;d++){
+    const isToday = d===17;
+    const hasApt = APT_DAYS.includes(d);
+    html += `<div style="padding:8px;background:var(--white);min-height:80px;cursor:pointer;transition:background 0.15s" onmouseenter="this.style.background='var(--cream)'" onmouseleave="this.style.background='var(--white)'" onclick="openModal('apt')">
+      <div style="width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;${isToday?'background:var(--mint-dark);color:white':'color:var(--text-dark)'}">${d}</div>
+      ${hasApt ? `<div style="margin-top:6px;width:6px;height:6px;background:var(--accent);border-radius:50%"></div>` : ''}
+    </div>`;
+  }
+  // Fill remaining
+  for(let i=0;i<4;i++) html += `<div style="padding:8px;background:var(--cream);min-height:80px"></div>`;
+  html += `</div>`;
+  document.getElementById('month-grid').innerHTML = html;
+}
+</script>
+</body>
+</html>

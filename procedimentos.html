@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DentalCare — Procedimentos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="shared.css">
+  <style>
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .svc-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 24px 20px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.22s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .svc-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+    }
+
+    .svc-card:nth-child(1)::before { background: var(--mint-dark); }
+    .svc-card:nth-child(2)::before { background: var(--accent); }
+    .svc-card:nth-child(3)::before { background: var(--blue-mid); }
+    .svc-card:nth-child(4)::before { background: var(--purple-mid); }
+    .svc-card:nth-child(5)::before { background: var(--amber-mid); }
+    .svc-card:nth-child(6)::before { background: var(--mint-dark); }
+    .svc-card:nth-child(7)::before { background: var(--accent); }
+    .svc-card:nth-child(8)::before { background: var(--blue-mid); }
+
+    .svc-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--mint-mid);
+    }
+
+    .svc-icon {
+      width: 54px; height: 54px;
+      border-radius: 16px;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 14px;
+      font-size: 24px;
+    }
+
+    .svc-name  { font-size: 14px; font-weight: 600; color: var(--text-dark); margin-bottom: 6px; }
+    .svc-price { font-family: 'DM Serif Display', serif; font-size: 24px; color: var(--mint-dark); }
+    .svc-dur   { font-size: 11px; color: var(--text-light); margin-top: 5px; }
+
+    .svc-book {
+      margin-top: 14px;
+      display: inline-block;
+      padding: 6px 16px;
+      background: var(--mint);
+      color: var(--mint-deep);
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      transition: all var(--transition);
+    }
+
+    .svc-card:hover .svc-book {
+      background: var(--mint-dark);
+      color: white;
+    }
+
+    /* Svc count stats */
+    .svc-count {
+      font-size: 11px;
+      color: var(--text-light);
+      margin-top: 6px;
+    }
+
+    .svc-count strong { color: var(--text-mid); }
+
+    /* ─── EDIT MODAL ─── */
+    .price-input-wrap {
+      position: relative;
+    }
+
+    .price-prefix {
+      position: absolute;
+      left: 14px; top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-mid);
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .price-input-wrap .form-input {
+      padding-left: 36px;
+    }
+
+    @media (max-width: 600px) {
+      .services-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+      .svc-icon { width: 42px; height: 42px; font-size: 20px; }
+      .svc-price { font-size: 18px; }
+    }
+
+    @media (max-width: 380px) {
+      .services-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div id="layout-root"></div>
+
+<script src="components.js"></script>
+<script>
+document.getElementById('layout-root').innerHTML = `
+  ${sidebarHTML('services')}
+  <div class="main">
+    ${topbarHTML('Procedimentos')}
+    <main class="content">
+      ${toastHTML()}
+
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px">
+        <div>
+          <h2 class="section-title" style="margin:0">Procedimentos Disponíveis</h2>
+          <p style="font-size:13px;color:var(--text-light);margin-top:4px">8 procedimentos cadastrados</p>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-ghost" onclick="openModal('svc-edit')">
+            <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+            </svg>
+            Editar Tabela
+          </button>
+          <button class="btn btn-primary" onclick="showToast('Novo procedimento adicionado com sucesso!')">
+            <svg width="13" height="13" fill="none" stroke="white" stroke-width="2.5" viewBox="0 0 24 24">
+              <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+            Adicionar
+          </button>
+        </div>
+      </div>
+
+      <div class="services-grid">
+        <div class="svc-card" onclick="openModal('apt')">
+          <div class="svc-icon" style="background:var(--mint)">🦷</div>
+          <div class="svc-name">Limpeza Dental</div>
+          <div class="svc-price">R$ 180</div>
+          <div class="svc-dur">40 minutos</div>
+          <div class="svc-count">Realizado <strong>22x</strong> este mês</div>
+          <div class="svc-book">Agendar</div>
+        </div>
+        <div class="svc-card" onclick="openModal('apt')">
+          <div class="svc-icon" style="background:var(--accent-light)">✨</div>
+          <div class="svc-name">Clareamento</div>
+          <div class="svc-price">R$ 650</div>
+          <div class="svc-dur">60 minutos</div>
+          <div class="svc-count">Realizado <strong>7x</strong> este mês</div>
+          <div class="svc-book">Agendar</div>
+        </div>
+        <div class="svc-card" onclick="openModal('apt')">
+          <div class="svc-icon" style="background:var(--blue-soft)">🔬</div>
+          <div class="svc-name">Implante Dental</div>
+          <div class="svc-price">R$ 2.800</div>
+          <div class="svc-dur">90 minutos</div>
+          <div class="svc-count">Realizado <strong>4x</strong> este mês</div>
+          <div class="svc-book">Agendar</div>
+        </div>
+        <div class="svc-card" onclick="openModal('apt')">
+          <div class="svc-icon" style="background:var(--purple-soft)">🔧</div>
+          <div class="svc-name">Ortodontia</div>
+          <div class="svc-price">R$ 380 / mês</div>
+          <div class="svc-dur">50 minutos</div>
+          <div class="svc-count">Realizado <strong>12x</strong> este mês</div>
+          <div class="svc-book">Agendar</div>
+        </div>
+        <div class="svc-card" onclick="openModal('apt')">
+          <div class="svc-icon" style="background:var(--mint)">💉</div>
+          <div class="svc-name">Extração</div>
+          <div class="svc-price">R$ 220</div>
+          <div class="svc-dur">30 minutos</div>
+          <div class="svc-count">Realizado <strong>8x</strong> este mês</div>
+          <div class="svc-book">Agendar</div>
+        </div>
+        <div class="svc-card" onclick="openModal('apt')">
+          <div class="svc-icon" style="background:var(--amber-soft)">🩺</div>
+          <div class="svc-name">Tratamento Canal</div>
+          <div class="svc-price">R$ 890</div>
+          <div class="svc-dur">120 minutos</div>
+          <div class="svc-count">Realizado <strong>9x</strong> este mês</div>
+          <div class="svc-book">Agendar</div>
+        </div>
+        <div class="svc-card" onclick="openModal('apt')">
+          <div class="svc-icon" style="background:var(--accent-light)">📋</div>
+          <div class="svc-name">Consulta Inicial</div>
+          <div class="svc-price">R$ 120</div>
+          <div class="svc-dur">30 minutos</div>
+          <div class="svc-count">Realizado <strong>18x</strong> este mês</div>
+          <div class="svc-book">Agendar</div>
+        </div>
+        <div class="svc-card" onclick="openModal('apt')">
+          <div class="svc-icon" style="background:var(--blue-soft)">🪥</div>
+          <div class="svc-name">Restauração</div>
+          <div class="svc-price">R$ 280</div>
+          <div class="svc-dur">45 minutos</div>
+          <div class="svc-count">Realizado <strong>15x</strong> este mês</div>
+          <div class="svc-book">Agendar</div>
+        </div>
+      </div>
+
+      <!-- Editar Tabela de Preços card -->
+      <div class="card">
+        <div class="card-head">
+          <div class="card-head-left">
+            <div class="ch-title">Tabela de Preços</div>
+            <div class="ch-sub">Última atualização: 01 abril 2026</div>
+          </div>
+          <button class="btn btn-ghost" style="font-size:12px" onclick="showToast('Tabela exportada em PDF!')">Exportar PDF</button>
+        </div>
+        <div style="overflow-x:auto">
+          <table style="width:100%;border-collapse:collapse">
+            <thead>
+              <tr style="border-bottom:1px solid var(--border)">
+                <th style="text-align:left;padding:12px 22px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-light)">Procedimento</th>
+                <th style="text-align:left;padding:12px 16px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-light)">Duração</th>
+                <th style="text-align:left;padding:12px 16px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-light)">Particular</th>
+                <th style="text-align:left;padding:12px 16px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-light)">Convênio</th>
+                <th style="padding:12px 22px"></th>
+              </tr>
+            </thead>
+            <tbody id="price-table">
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Edit service modal -->
+  <div class="overlay" id="overlay-svc-edit" onclick="maybeClose('svc-edit', event)">
+    <div class="modal">
+      <div class="modal-head">
+        <div class="modal-title">Editar Procedimento</div>
+        <button class="modal-close" onclick="closeModal('svc-edit')">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Nome do Procedimento</label>
+          <input type="text" class="form-input" value="Limpeza Dental">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Duração (min)</label>
+            <input type="number" class="form-input" value="40">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Cor / Ícone</label>
+            <select class="form-input">
+              <option>🦷 Limpeza</option>
+              <option>✨ Clareamento</option>
+              <option>🔬 Implante</option>
+              <option>💉 Extração</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Preço Particular</label>
+            <div class="price-input-wrap">
+              <span class="price-prefix">R$</span>
+              <input type="number" class="form-input" value="180">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Preço Convênio</label>
+            <div class="price-input-wrap">
+              <span class="price-prefix">R$</span>
+              <input type="number" class="form-input" value="120">
+            </div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Descrição</label>
+          <textarea class="form-input" rows="3" style="resize:vertical;line-height:1.5">Remoção de tártaro e placa bacteriana com polimento dental.</textarea>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-danger" onclick="closeModal('svc-edit')">Excluir</button>
+        <button class="btn btn-ghost" onclick="closeModal('svc-edit')">Cancelar</button>
+        <button class="btn btn-primary" onclick="closeModal('svc-edit');showToast('Procedimento <strong>atualizado</strong> com sucesso!')">Salvar</button>
+      </div>
+    </div>
+  </div>
+
+  ${aptModalHTML()}
+`;
+</script>
+<script src="shared.js"></script>
+<script>
+/* Build price table */
+const services = [
+  { name:'Limpeza Dental',    dur:'40 min',  part:'R$ 180',   conv:'R$ 120' },
+  { name:'Clareamento',       dur:'60 min',  part:'R$ 650',   conv:'R$ 450' },
+  { name:'Implante Dental',   dur:'90 min',  part:'R$ 2.800', conv:'—' },
+  { name:'Ortodontia',        dur:'50 min',  part:'R$ 380/mês',conv:'R$ 280/mês' },
+  { name:'Extração',          dur:'30 min',  part:'R$ 220',   conv:'R$ 150' },
+  { name:'Tratamento Canal',  dur:'120 min', part:'R$ 890',   conv:'R$ 600' },
+  { name:'Consulta Inicial',  dur:'30 min',  part:'R$ 120',   conv:'R$ 80' },
+  { name:'Restauração',       dur:'45 min',  part:'R$ 280',   conv:'R$ 200' },
+];
+
+document.getElementById('price-table').innerHTML = services.map(s => `
+  <tr style="border-bottom:1px solid var(--border);transition:background 0.15s" onmouseenter="this.style.background='var(--cream)'" onmouseleave="this.style.background=''">
+    <td style="padding:12px 22px;font-size:14px;font-weight:500;color:var(--text-dark)">${s.name}</td>
+    <td style="padding:12px 16px;font-size:13px;color:var(--text-mid)">${s.dur}</td>
+    <td style="padding:12px 16px;font-size:14px;font-weight:600;color:var(--mint-dark)">${s.part}</td>
+    <td style="padding:12px 16px;font-size:13px;color:var(--text-mid)">${s.conv}</td>
+    <td style="padding:12px 22px;text-align:right">
+      <button onclick="openModal('svc-edit')" style="border:none;background:none;cursor:pointer;color:var(--text-light);font-size:13px;padding:4px 8px;border-radius:6px;transition:all 0.15s" onmouseenter="this.style.background='var(--mint)';this.style.color='var(--mint-deep)'" onmouseleave="this.style.background='none';this.style.color='var(--text-light)'">Editar</button>
+    </td>
+  </tr>
+`).join('');
+</script>
+</body>
+</html>
